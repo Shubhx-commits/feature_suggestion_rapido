@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapido — Favourite &amp; Block Captain</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --y:#FFD000;--blk:#111;--g:#F6F6F6;--bdr:#EBEBEB;
+  --gt:#8A8A8A;--grn:#1E9E4F;--red:#D32F2F;--blu:#1B6FE8;
+}
+
+html,body{height:100%;overflow:hidden;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#fff;}
+
+.iphone{width:100vw;height:100vh;background:#fff;position:relative;overflow:hidden;}
+.iphone::before,.iphone::after{display:none;}
+.di{display:none;}
+
+.sw{
+  position:absolute;inset:0;
+  width:393px;height:852px;
+  transform-origin:top left;
+  transform:scale(min(calc(100vw / 393), calc(100vh / 852)));
+  overflow:hidden;
+}
+
+/* ── STATUS BAR ── */
+.sbar{
+  position:absolute;top:0;left:0;right:0;height:54px;
+  padding:14px 22px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  z-index:100;background:#fff;
+}
+.sbar .t{font-size:15px;font-weight:700;color:#111;}
+.sbar-r{display:flex;align-items:center;gap:6px;}
+
+/* ── SCREENS ── */
+.screen{
+  display:none;flex-direction:column;
+  position:absolute;inset:0;background:#fff;overflow:hidden;
+}
+.screen.active{display:flex;}
+
+/* ════════ S1 — HOME ════════ */
+.map-area{height:280px;background:#EAE6DA;position:relative;overflow:hidden;flex-shrink:0;}
+.map-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+.rd{position:absolute;background:#fff;border-radius:4px;}
+.rd.h{left:-5px;right:-5px;height:7px;}
+.rd.v{top:-5px;bottom:-5px;width:7px;}
+.map-menu-btn{position:absolute;top:64px;left:16px;z-index:10;width:40px;height:40px;background:#fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.13);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.ham{display:flex;flex-direction:column;gap:4px;}
+.ham span{display:block;width:14px;height:2px;background:#333;border-radius:2px;}
+.n-dot{width:7px;height:7px;background:#F44336;border-radius:50%;position:absolute;top:9px;right:9px;}
+.search-bar{position:absolute;bottom:16px;left:16px;right:16px;z-index:10;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.14);display:flex;align-items:center;gap:10px;font-size:14px;color:#bbb;font-weight:500;cursor:pointer;}
+.search-bar .sdot{width:10px;height:10px;border-radius:50%;background:var(--grn);flex-shrink:0;}
+.explore-section{padding:16px 16px 0;}
+.explore-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.explore-head h3{font-size:15px;font-weight:800;color:#111;}
+.explore-head .va{font-size:12px;font-weight:600;color:var(--blu);}
+.service-grid{display:flex;gap:10px;}
+.svc-item{flex:1;background:#F6F6F6;border-radius:14px;padding:14px 8px 10px;text-align:center;cursor:pointer;}
+.svc-ico{font-size:1.8rem;display:block;margin:0 auto 6px;}
+.svc-name{font-size:11px;font-weight:700;color:#111;}
+.dest-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #F6F6F6;cursor:pointer;}
+.dest-row:hover{background:#FAFAFA;}
+.dr-icon{width:36px;height:36px;border-radius:50%;background:#F0F0F0;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.dr-name{font-size:13px;font-weight:700;color:#111;}
+.dr-addr{font-size:11px;color:#8A8A8A;margin-top:2px;}
+.dr-dist{font-size:11px;color:#8A8A8A;margin-left:auto;flex-shrink:0;}
+.heart{font-size:1rem;margin-left:8px;color:#ddd;}
+
+/* ════════ S2 — DESTINATION ════════ */
+.loc-row{display:flex;align-items:center;gap:10px;padding:10px 0;}
+.loc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.loc-dot.pk{background:var(--grn);}
+.loc-dot.dr{background:#E53935;}
+.loc-line{width:2px;height:18px;background:#ddd;margin-left:4px;}
+.loc-lbl{font-size:13px;font-weight:600;color:#111;}
+.loc-ph{font-size:13px;color:#bbb;}
+.loc-add{display:flex;gap:10px;padding:8px 0 0;}
+.chip-btn{flex:1;height:36px;border-radius:20px;border:1.5px solid var(--bdr);background:#fff;font-size:11px;font-weight:600;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+/* ════════ S3 — RIDE OPTIONS ════════ */
+.ride-map{height:240px;background:#EAE6DA;position:relative;overflow:hidden;flex-shrink:0;}
+.rl{position:absolute;left:50%;transform:translateX(-50%);top:20px;width:3px;height:180px;background:linear-gradient(to bottom,#E53935,var(--grn));border-radius:4px;z-index:5;}
+.rl::before{content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#E53935;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.rl::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--grn);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.dest-chip{position:absolute;top:10px;left:55%;z-index:8;background:rgba(255,255,255,.95);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;}
+.add-stop-chip{position:absolute;top:100px;right:14px;z-index:8;background:#fff;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;gap:4px;}
+.map-back{position:absolute;top:10px;left:10px;z-index:10;width:36px;height:36px;background:#fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;}
+.promo-bar{background:linear-gradient(90deg,#f0fff4,#e8f5e9);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;flex-shrink:0;}
+.promo-bar .pt{font-size:11px;color:#333;}
+.pcode{background:#fff;border:1px solid #ddd;border-radius:4px;padding:1px 6px;font-weight:800;font-size:11px;color:#111;margin:0 3px;}
+.saving-bar{background:#E8F5E9;padding:8px 14px;text-align:center;font-size:12px;font-weight:700;color:var(--grn);flex-shrink:0;}
+.ride-list{overflow-y:auto;flex:1;}
+.ride-list::-webkit-scrollbar{width:0;}
+.ro{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #F5F5F5;cursor:pointer;transition:background .12s;}
+.ro:hover,.ro.sel{background:#FFFDE7;}
+.ro.sel{border-left:3px solid var(--y);}
+.ro-ico{width:48px;text-align:center;flex-shrink:0;font-size:1.4rem;}
+.ro-info{flex:1;}
+.ro-name{font-size:14px;font-weight:800;color:#111;display:flex;align-items:center;gap:6px;}
+.ro-sub{font-size:11px;color:#8A8A8A;margin-top:2px;}
+.fb-badge{background:var(--blu);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:20px;}
+.ro-pr{text-align:right;flex-shrink:0;}
+.ro-pv{font-size:16px;font-weight:800;color:#111;}
+.ro-po{font-size:11px;color:#bbb;text-decoration:line-through;}
+.ro-pp{font-size:10px;color:#8A8A8A;margin-top:2px;}
+.ride-foot{padding:10px 14px 12px;border-top:1px solid var(--bdr);display:flex;gap:12px;align-items:center;flex-shrink:0;}
+.wallet-c{display:flex;align-items:center;gap:6px;font-size:12px;color:#E53935;font-weight:600;flex:1;}
+.offers-c{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#111;cursor:pointer;}
+
+/* ════════ S4 — CAPTAIN ════════ */
+.live-map{height:300px;background:#EAE6DA;position:relative;overflow:hidden;flex-shrink:0;}
+.bike-dot{position:absolute;left:32%;top:145px;z-index:9;width:40px;height:40px;background:var(--y);border-radius:50%;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;font-size:1rem;animation:ride 2.8s ease-in-out infinite alternate;}
+@keyframes ride{from{left:32%;top:145px;}to{left:40%;top:136px;}}
+.mfab{position:absolute;z-index:10;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.14);}
+.mfab.menu{width:40px;height:40px;top:66px;left:14px;cursor:pointer;}
+.mfab.loc{width:40px;height:40px;bottom:50px;right:14px;}
+.sfab{position:absolute;bottom:50px;right:60px;z-index:10;background:#fff;border-radius:20px;padding:7px 11px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:11px;font-weight:700;color:var(--blu);display:flex;align-items:center;gap:4px;}
+.shfab{position:absolute;bottom:50px;right:116px;z-index:10;width:36px;height:36px;background:#fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.ptip{position:absolute;top:138px;left:54%;z-index:8;background:#111;color:#fff;border-radius:6px;padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap;}
+.ptip::before{content:'';position:absolute;left:-5px;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:#111;}
+.mpromo{position:absolute;bottom:0;left:0;right:0;z-index:8;background:#fff;border-top:1px solid #eee;padding:7px 14px;display:flex;align-items:center;gap:8px;font-size:11px;color:#444;}
+.cot-row{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:flex-start;}
+.cot-row h2{font-size:17px;font-weight:800;color:var(--blu);}
+.away{font-size:12px;color:var(--gt);margin-top:3px;}
+.eta-b{background:#111;color:#fff;font-size:16px;font-weight:800;padding:6px 16px;border-radius:22px;}
+.pin-s{padding:0 16px 10px;}
+.pin-l{font-size:11px;color:var(--gt);margin-bottom:6px;}
+.pin-row{display:flex;gap:8px;}
+.pin-box{width:38px;height:38px;border-radius:10px;background:#F6F6F6;border:1.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#111;}
+.cap-card{margin:0 14px 10px;padding:13px;background:#F8F8F8;border-radius:14px;display:flex;align-items:center;gap:12px;border:1px solid #F0F0F0;}
+.cap-ava{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#e0e0e0,#f5f5f5);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.cap-num{font-size:14px;font-weight:800;color:#111;}
+.cap-model{font-size:11px;color:var(--gt);margin-top:1px;}
+.cap-name{font-size:11px;color:#5A5A5A;margin-top:2px;}
+.cap-star{font-size:12px;font-weight:700;color:#111;display:flex;align-items:center;gap:3px;}
+.sy{color:#FFB300;}
+.cta-row{display:flex;gap:10px;padding:0 14px 10px;}
+.cta-btn{flex:1;height:42px;border-radius:22px;border:1.5px solid var(--bdr);background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:#111;cursor:pointer;}
+.cta-btn:hover{background:#F6F6F6;}
+.pf-row{padding:0 14px 12px;display:flex;justify-content:space-between;align-items:center;}
+.pf-meta{flex:1;min-width:0;}
+.pf-lbl{font-size:10px;color:var(--gt);margin-bottom:2px;}
+.pf-loc{font-size:12px;font-weight:600;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.trip-btn{background:#fff;border:1.5px solid #E0E0E0;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;margin-left:10px;}
+
+/* ════════ S5 — RATE ════════ */
+.rate-head{padding:14px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #F2F2F2;flex-shrink:0;}
+.back-btn{width:34px;height:34px;border-radius:50%;background:#F6F6F6;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:#111;flex-shrink:0;}
+.rate-head h2{font-size:16px;font-weight:800;}
+.rscroll{flex:1;overflow-y:auto;}
+.rscroll::-webkit-scrollbar{width:0;}
+.rcap-row{padding:14px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #F2F2F2;}
+.rcap-ava{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#e0e0e0,#f5f5f5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.ri-name{font-size:15px;font-weight:800;color:#111;}
+.ri-route{font-size:11px;color:var(--gt);margin-top:3px;}
+.ri-veh{font-size:11px;color:var(--gt);margin-top:1px;}
+.stars-sec{padding:18px 16px 12px;text-align:center;}
+.stars-q{font-size:13px;font-weight:600;color:#333;margin-bottom:12px;}
+.stars-row{display:flex;justify-content:center;gap:6px;}
+.star{font-size:32px;cursor:pointer;filter:grayscale(1);opacity:.3;transition:transform .12s,opacity .15s;user-select:none;}
+.star.lit{filter:grayscale(0);opacity:1;}
+.star:hover{transform:scale(1.15);}
+.tags-sec{padding:4px 16px 10px;}
+.tags-q{font-size:12px;font-weight:600;color:var(--gt);margin-bottom:8px;}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{padding:7px 13px;border-radius:22px;border:1.5px solid var(--bdr);background:#fff;font-size:12px;font-weight:500;color:#111;cursor:pointer;transition:all .12s;}
+.tag.pos.on{background:#EBF7EE;border-color:var(--grn);color:var(--grn);font-weight:600;}
+.tag.neg.on{background:#FFEBEE;border-color:var(--red);color:var(--red);font-weight:600;}
+.sep{height:1px;background:#F2F2F2;margin:8px 16px;}
+.fb-wrap{margin:10px 14px 12px;border-radius:16px;overflow:hidden;border:2px solid var(--y);}
+.fb-head{background:var(--y);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.fb-title{font-size:12px;font-weight:700;color:#111;}
+.new-tag{background:#111;color:var(--y);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.fb-body{padding:12px;display:flex;gap:10px;background:#fff;}
+.fb-opt{flex:1;padding:13px 8px;border-radius:12px;border:1.5px solid #EBEBEB;background:#FAFAFA;cursor:pointer;text-align:center;transition:all .18s;}
+.fb-opt:hover{border-color:#ccc;background:#fff;}
+.fb-opt.fsel{border-color:#FFB300;background:#FFF8E1;}
+.fb-opt.bsel{border-color:var(--red);background:#FFEBEE;}
+.fb-icon{font-size:1.3rem;margin-bottom:5px;}
+.fb-label{font-size:12px;font-weight:700;color:#111;line-height:1.3;}
+.fb-desc{font-size:10px;color:var(--gt);margin-top:3px;line-height:1.3;}
+.fb-opt.fsel .fb-label{color:#E65100;}
+.fb-opt.bsel .fb-label{color:var(--red);}
+.tip-sec{padding:0 14px 10px;}
+.tip-lbl{font-size:12px;font-weight:600;color:var(--gt);margin-bottom:7px;}
+.tip-row{display:flex;gap:8px;}
+.tip-btn{flex:1;height:36px;border-radius:20px;border:1.5px solid var(--bdr);background:#fff;font-size:12px;font-weight:600;color:#111;cursor:pointer;transition:all .12s;}
+.tip-btn:hover,.tip-btn.on{background:var(--y);border-color:var(--y);}
+.sub-wrap{padding:4px 14px 16px;}
+
+/* ════════ S6 — FINDING ════════ */
+.fmap{width:100%;height:340px;background:#EAE6DA;position:relative;overflow:hidden;flex-shrink:0;}
+.pulse{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:rgba(30,158,79,.12);animation:pulse 2s ease-out infinite;}
+.pulse2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:rgba(30,158,79,.2);animation:pulse 2s ease-out .5s infinite;}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.8);opacity:1;}100%{transform:translate(-50%,-50%) scale(2);opacity:0;}}
+.cpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--grn);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:6;}
+.fp{padding:18px 16px 0;}
+.fp .fpl{font-size:12px;color:var(--gt);}
+.fp h2{font-size:17px;font-weight:800;margin-bottom:12px;}
+.pbar{height:3px;background:#E0E0E0;border-radius:4px;overflow:hidden;margin-bottom:16px;}
+.pfill{height:100%;background:var(--y);border-radius:4px;animation:pfill 3s ease-in-out infinite;}
+@keyframes pfill{0%{width:10%;}50%{width:80%;}100%{width:10%;}}
+.extra-card{background:#F8F8F8;border-radius:14px;padding:14px;border:1px solid #F0F0F0;}
+.ec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.ec-ico{font-size:1.4rem;}
+.ec-ttl{font-size:13px;font-weight:700;color:#111;}
+.extra-tips{display:flex;gap:8px;}
+.etip{flex:1;height:36px;border-radius:20px;border:1.5px solid var(--bdr);background:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all .12s;}
+.etip:hover{background:var(--y);border-color:var(--y);}
+
+/* ════════ S7 — CONFIRM ════════ */
+.conf-wrap{flex:1;display:flex;flex-direction:column;}
+.conf-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center;}
+.conf-hero.fh{background:linear-gradient(170deg,#FFFDE7 0%,#FFF9C4 60%,#fff 100%);}
+.conf-hero.bh{background:linear-gradient(170deg,#FFEBEE 0%,#fff 70%);}
+.conf-hero.dh{background:#FAFAFA;}
+.ci{font-size:64px;margin-bottom:14px;animation:pop .44s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pop{from{transform:scale(.15);opacity:0;}to{transform:scale(1);opacity:1;}}
+.ct{font-size:21px;font-weight:900;color:#111;margin-bottom:8px;line-height:1.25;}
+.cs{font-size:13px;color:#777;line-height:1.65;max-width:250px;}
+.cinfo{margin:0 14px 4px;background:#F6F6F6;border-radius:14px;padding:13px;display:flex;gap:10px;align-items:flex-start;}
+.cii{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.cit{font-size:12px;color:#666;line-height:1.55;}
+.cit strong{color:#111;}
+.cacts{padding:14px 14px 28px;display:flex;flex-direction:column;gap:10px;}
+
+/* ── SHARED ── */
+.yel{display:block;width:calc(100% - 28px);margin:0 14px 14px;height:52px;background:var(--y);border:none;border-radius:30px;font-size:16px;font-weight:700;color:#111;cursor:pointer;transition:filter .15s;}
+.yel:hover{filter:brightness(1.05);}
+.sub-btn{width:100%;height:52px;background:var(--y);border:none;border-radius:30px;font-size:16px;font-weight:700;color:#111;cursor:pointer;}
+.bhome{height:52px;background:var(--y);border:none;border-radius:30px;font-size:15px;font-weight:700;color:#111;cursor:pointer;}
+.bundo{height:44px;background:#fff;border:1.5px solid #E0E0E0;border-radius:30px;font-size:13px;font-weight:600;color:#888;cursor:pointer;}
+.bundo:hover{background:#F6F6F6;}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;border-top:1px solid #F0F0F0;background:#fff;padding:10px 0 26px;flex-shrink:0;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:#A0A0A0;cursor:pointer;}
+.ni.on{color:#111;font-weight:700;}
+.ni svg{width:22px;height:22px;}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+/* scrollable panel helper */
+.pscroll{flex:1;overflow-y:auto;}
+.pscroll::-webkit-scrollbar{width:0;}
+</style>
+</head>
+<body>
+
+<div class="iphone">
+  <!-- Dynamic Island -->
+  <div class="di"><div class="di-sp"></div><div class="di-cam"></div></div>
+
+  <div class="sw">
+
+    <!-- STATUS BAR -->
+    <div class="sbar">
+      <span class="t">11:57</span>
+      <div class="sbar-r">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="#111"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1" opacity=".4"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".25"/></svg>
+        <svg width="16" height="11" viewBox="0 0 24 18" fill="none"><path d="M2 7c2.76-2.76 6.57-4.46 10-4.46s7.24 1.7 10 4.46" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M5.5 10.5C7.2 8.8 9.5 7.8 12 7.8s4.8 1 6.5 2.7" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M9 14a4.24 4.24 0 0 1 6 0" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#111"/></svg>
+        <svg width="25" height="12" viewBox="0 0 28 13"><rect x=".5" y=".5" width="23" height="12" rx="2.5" stroke="#111" stroke-width="1.2" fill="none"/><rect x="24.5" y="4" width="3" height="5" rx="1" fill="#111" opacity=".65"/><rect x="2" y="2" width="7" height="9" rx="1.5" fill="#111"/></svg>
+      </div>
+    </div>
+
+    <!-- ══════ S1 HOME ══════ -->
+    <div class="screen active" id="s1">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="pscroll">
+        <div class="map-area">
+          <div class="map-grid"></div>
+          <div class="rd h" style="top:70px;"></div><div class="rd h" style="top:140px;"></div><div class="rd h" style="top:210px;"></div>
+          <div class="rd v" style="left:80px;"></div><div class="rd v" style="left:190px;"></div><div class="rd v" style="left:300px;"></div>
+          <div class="map-menu-btn"><div class="ham"><span></span><span></span><span></span></div><div class="n-dot"></div></div>
+          <div class="search-bar" onclick="goTo(2)"><div class="sdot"></div><span>Where are you going?</span></div>
+        </div>
+        <div class="explore-section">
+          <div class="explore-head"><h3>Explore</h3><span class="va">View All &rsaquo;</span></div>
+          <div class="service-grid">
+            <div class="svc-item"><div class="svc-ico">📦</div><div class="svc-name">Parcel</div></div>
+            <div class="svc-item" onclick="goTo(2)"><div class="svc-ico">🛺</div><div class="svc-name">Auto</div></div>
+            <div class="svc-item" onclick="goTo(2)" style="border:2px solid var(--y);"><div class="svc-ico">🏍️</div><div class="svc-name">Bike</div></div>
+            <div class="svc-item" onclick="goTo(2)"><div class="svc-ico">🚗</div><div class="svc-name">Cab Economy</div></div>
+          </div>
+        </div>
+        <div style="padding:16px 16px 0;">
+          <div style="font-size:12px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Recent</div>
+          <div class="dest-row" onclick="goTo(2)"><div class="dr-icon">🕐</div><div><div class="dr-name">Lanka, Varanasi, Uttar Pradesh,...</div><div class="dr-addr">Lanka, Varanasi, Uttar Pradesh, India</div></div><div class="dr-dist">2.2 km</div><span class="heart">♡</span></div>
+          <div class="dest-row" onclick="goTo(2)"><div class="dr-icon">🕐</div><div><div class="dr-name">Lal Bahadur Shastri Internationa...</div><div class="dr-addr">Varanasi, Babatpur, Uttar Pradesh</div></div><div class="dr-dist">24 km</div><span class="heart">♡</span></div>
+          <div class="dest-row" onclick="goTo(2)"><div class="dr-icon">🕐</div><div><div class="dr-name">Varanasi Railway Station</div><div class="dr-addr">18, Raja Bazar Rd, Patel Nagar</div></div><div class="dr-dist">6.9 km</div><span class="heart">♡</span></div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg viewBox="0 0 24 24" fill="#111"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Ride</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10"/></svg>All Services</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Travel</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</div>
+      </div>
+    </div>
+
+    <!-- ══════ S2 DESTINATION ══════ -->
+    <div class="screen" id="s2">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div style="padding:14px 16px 10px;border-bottom:1px solid #F2F2F2;">
+        <div class="loc-row"><div class="loc-dot pk"></div><span class="loc-lbl">Your Current Location</span></div>
+        <div style="margin-left:4px;"><div class="loc-line"></div></div>
+        <div class="loc-row"><div class="loc-dot dr"></div><span class="loc-ph">Drop Location</span></div>
+        <div class="loc-add"><button class="chip-btn">📍 Select from map</button><button class="chip-btn">＋ Add stops</button></div>
+      </div>
+      <div class="pscroll">
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Lanka, Varanasi</div><div class="dr-addr">Lanka, Varanasi, Uttar Pradesh</div></div><div class="dr-dist">2.2 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Lal Bahadur Shastri Internationa...</div><div class="dr-addr">Varanasi, Babatpur, UP 221006</div></div><div class="dr-dist">24 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Varanasi Railway Station</div><div class="dr-addr">18, Raja Bazar Rd, Patel Nagar</div></div><div class="dr-dist">6.9 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Assi Ghat</div><div class="dr-addr">Assi ghat, Shivala, Varanasi</div></div><div class="dr-dist">3.4 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Shri Kashi Vishwanath Temple</div><div class="dr-addr">Lahori Tola, Varanasi, UP</div></div><div class="dr-dist">5.8 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Varanasi City Railway Station</div><div class="dr-addr">Jalalipura, Varanasi, UP</div></div><div class="dr-dist">8.3 km</div><span class="heart">♡</span></div>
+        <div class="dest-row" onclick="goTo(3)"><div class="dr-icon">🕐</div><div><div class="dr-name">Banaras Railway Station</div><div class="dr-addr">Manduwadih, Varanasi, UP</div></div><div class="dr-dist">3.9 km</div><span class="heart">♡</span></div>
+      </div>
+    </div>
+
+    <!-- ══════ S3 RIDE OPTIONS ══════ -->
+    <div class="screen" id="s3">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="ride-map">
+        <div class="map-grid"></div>
+        <div class="rd h" style="top:60px;"></div><div class="rd h" style="top:130px;"></div><div class="rd h" style="top:195px;"></div>
+        <div class="rd v" style="left:80px;"></div><div class="rd v" style="left:200px;"></div><div class="rd v" style="left:300px;"></div>
+        <div class="map-back" onclick="goTo(2)">←</div>
+        <div class="rl"></div>
+        <div class="dest-chip">Varanasi Rly. ›</div>
+        <div class="add-stop-chip">＋ Add stop</div>
+      </div>
+      <div class="promo-bar"><span class="pt">Everyday city rides? Use code <span class="pcode">GOFREE</span> on 1st Auto. *T&amp;C</span><span style="font-size:1.3rem;margin-left:6px;">🛺</span></div>
+      <div class="saving-bar">Saving ₹15 with special discount</div>
+      <div class="ride-list">
+        <div class="ro sel" onclick="selRide(this,'Bike')"><div class="ro-ico">🏍️</div><div class="ro-info"><div class="ro-name">Bike <span class="fb-badge">FASTEST</span></div><div class="ro-sub">Quick Bike rides</div><div class="ro-sub">2 min away · Drop 12:26 pm</div></div><div class="ro-pr"><div class="ro-pv">₹99</div><div class="ro-po">₹114</div><div class="ro-pp">👤 1</div></div></div>
+        <div class="ro" onclick="selRide(this,'Auto')"><div class="ro-ico">🛺</div><div class="ro-info"><div class="ro-name">Auto</div><div class="ro-sub">2 min away · Drop 12:32 pm</div></div><div class="ro-pr"><div class="ro-pv">₹199</div><div class="ro-pp">👤 3</div></div></div>
+        <div class="ro" onclick="selRide(this,'Cab Economy')"><div class="ro-ico">🚗</div><div class="ro-info"><div class="ro-name">Cab Economy</div><div class="ro-sub">2 min away · Drop 12:32 pm</div></div><div class="ro-pr"><div class="ro-pv">₹301</div><div class="ro-pp">👤 4</div></div></div>
+        <div class="ro" onclick="selRide(this,'Cab Premium')"><div class="ro-ico">✨🚗</div><div class="ro-info"><div class="ro-name">Cab Premium</div><div class="ro-sub">2 min away · Drop 12:32 pm</div></div><div class="ro-pr"><div class="ro-pv">₹330</div><div class="ro-pp">👤 4</div></div></div>
+      </div>
+      <div class="ride-foot">
+        <div class="wallet-c">💳 Rapido Wallet &rsaquo; <span>Low Balance: ₹0.0</span></div>
+        <div class="offers-c">🏷️ Offers &rsaquo;</div>
+      </div>
+      <button class="yel" id="bookBtn" onclick="goTo(6)">Book Bike</button>
+    </div>
+
+    <!-- ══════ S4 CAPTAIN ══════ -->
+    <div class="screen" id="s4">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="live-map">
+        <div class="map-grid"></div>
+        <div class="rd h" style="top:60px;"></div><div class="rd h" style="top:130px;"></div><div class="rd h" style="top:195px;"></div>
+        <div class="rd v" style="left:80px;"></div><div class="rd v" style="left:200px;"></div><div class="rd v" style="left:295px;"></div>
+        <div class="rl"></div>
+        <div class="dest-chip" style="top:8px;">Varanasi Rly. ›</div>
+        <div class="ptip">Pickup ✏️</div>
+        <div class="bike-dot">🏍️</div>
+        <div class="mfab menu"><div class="ham"><span></span><span></span><span></span></div><div class="n-dot"></div></div>
+        <div class="shfab">🔗</div>
+        <div class="sfab">🛡️ Safety</div>
+        <div class="mfab loc"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" stroke="#1B6FE8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+        <div class="mpromo"><span>Use code <span style="background:#F5F5F5;border:1px solid #ddd;border-radius:3px;padding:1px 5px;font-weight:800;">GOFREE</span> on 1st Auto.</span><span style="margin-left:auto;font-size:1.3rem;">🛺</span></div>
+      </div>
+      <div class="pscroll">
+        <div class="cot-row"><div><h2>Captain on the way</h2><div class="away">610 m away</div></div><div class="eta-b">1 min</div></div>
+        <div class="pin-s"><div class="pin-l">Start ride with PIN</div><div class="pin-row"><div class="pin-box">2</div><div class="pin-box">6</div><div class="pin-box">8</div><div class="pin-box">7</div></div></div>
+        <div class="cap-card"><div class="cap-ava">🧑‍✈️</div><div style="flex:1;"><div class="cap-num">UP65EH5374</div><div class="cap-model">Discover</div><div class="cap-name">Ayush Kumar</div></div><div class="cap-star"><span class="sy">★</span> 4.8</div></div>
+        <div class="cta-row">
+          <button class="cta-btn"><svg class="ico" width="14" height="14" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.83a16 16 0 0 0 6 6l.88-.88a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call</button>
+          <button class="cta-btn"><svg class="ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Message Ayush</button>
+        </div>
+        <div class="pf-row"><div class="pf-meta"><div class="pf-lbl">Pickup from</div><div class="pf-loc">Dhanrajgiri 2 hostel, behind Dh...</div></div><button class="trip-btn">Trip Details</button></div>
+        <button class="yel" onclick="goTo(5)">&#10003; &nbsp;Ride Completed &mdash; Rate Now</button>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg viewBox="0 0 24 24" fill="#111"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Ride</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>All Services</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Travel</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</div>
+      </div>
+    </div>
+
+    <!-- ══════ S5 RATE ══════ -->
+    <div class="screen" id="s5">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="rate-head"><button class="back-btn" onclick="goTo(4)">&#8592;</button><h2>Rate your ride</h2></div>
+      <div class="rscroll">
+        <div class="rcap-row"><div class="rcap-ava">🧑‍✈️</div><div><div class="ri-name">Ayush Kumar</div><div class="ri-route">IIT BHU &#8594; Varanasi Railway Station</div><div class="ri-veh">UP65EH5374 · Discover 125 · &#8377;99</div></div></div>
+        <div class="stars-sec"><div class="stars-q">How was your ride?</div><div class="stars-row" id="SR"><span class="star" onclick="setStar(1)">&#11088;</span><span class="star" onclick="setStar(2)">&#11088;</span><span class="star" onclick="setStar(3)">&#11088;</span><span class="star" onclick="setStar(4)">&#11088;</span><span class="star" onclick="setStar(5)">&#11088;</span></div></div>
+        <div class="tags-sec" id="GT" style="display:none;"><div class="tags-q">What did you like the most?</div><div class="tags-wrap"><span class="tag pos" onclick="tt(this)">Price</span><span class="tag pos" onclick="tt(this)">Professionalism</span><span class="tag pos" onclick="tt(this)">Driving</span><span class="tag pos" onclick="tt(this)">Experience</span><span class="tag pos" onclick="tt(this)">Navigation</span></div></div>
+        <div class="tags-sec" id="BT" style="display:none;"><div class="tags-q">What went wrong?</div><div class="tags-wrap"><span class="tag neg" onclick="tt(this)">Overcharged</span><span class="tag neg" onclick="tt(this)">Dirty</span><span class="tag neg" onclick="tt(this)">Rash Driving</span><span class="tag neg" onclick="tt(this)">Late</span><span class="tag neg" onclick="tt(this)">Inexperienced</span></div></div>
+        <div class="sep"></div>
+        <div class="fb-wrap">
+          <div class="fb-head"><span class="fb-title">Save your preference for Ayush</span><span class="new-tag">New</span></div>
+          <div class="fb-body">
+            <div class="fb-opt" id="FO" onclick="sp('f')"><div class="fb-icon">&#11088;</div><div class="fb-label">Add as your favourite Captain</div><div class="fb-desc">Prioritise in your next booking</div></div>
+            <div class="fb-opt" id="BO" onclick="sp('b')"><div class="fb-icon">&#128683;</div><div class="fb-label">Add this Captain as Blocked</div><div class="fb-desc">Never match with this captain again</div></div>
+          </div>
+        </div>
+        <div class="tip-sec"><div class="tip-lbl">Add Tip (optional)</div><div class="tip-row"><button class="tip-btn" onclick="stip(this)">+&#8377;10</button><button class="tip-btn" onclick="stip(this)">+&#8377;20</button><button class="tip-btn" onclick="stip(this)">+&#8377;30</button></div></div>
+        <div class="sub-wrap"><button class="sub-btn" onclick="goTo(7)">Submit &amp; Proceed</button></div>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg viewBox="0 0 24 24" fill="#111"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Ride</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>All Services</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Travel</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</div>
+      </div>
+    </div>
+
+    <!-- ══════ S6 FINDING ══════ -->
+    <div class="screen" id="s6">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="fmap">
+        <div class="map-grid"></div>
+        <div class="rd h" style="top:80px;"></div><div class="rd h" style="top:170px;"></div><div class="rd h" style="top:260px;"></div>
+        <div class="rd v" style="left:80px;"></div><div class="rd v" style="left:200px;"></div><div class="rd v" style="left:300px;"></div>
+        <div class="pulse"></div><div class="pulse2"></div><div class="cpin"></div>
+      </div>
+      <div class="fp">
+        <div class="fpl">Finding your</div>
+        <h2>Bike ride</h2>
+        <div class="pbar"><div class="pfill"></div></div>
+        <div class="extra-card">
+          <div class="ec-head"><div class="ec-ico">&#9889;</div><div class="ec-ttl">Increase your chances by adding extra</div></div>
+          <div class="extra-tips"><button class="etip">+&#8377;10</button><button class="etip">+&#8377;15</button><button class="etip">+&#8377;20</button><button class="etip">+&#8377;25</button></div>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding:14px;">
+        <button class="yel" style="width:100%;margin:0;" onclick="goTo(4)">Captain Found! View Details</button>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg viewBox="0 0 24 24" fill="#111"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Ride</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>All Services</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Travel</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</div>
+      </div>
+    </div>
+
+    <!-- ══════ S7 CONFIRM ══════ -->
+    <div class="screen" id="s7">
+      <div style="height:54px;flex-shrink:0;"></div>
+      <div class="conf-wrap">
+        <div class="conf-hero dh" id="CH"><div class="ci" id="CI">&#128588;</div><div class="ct" id="CT">Thanks for rating!</div><p class="cs" id="CS">Your feedback helps improve Rapido for everyone.</p></div>
+        <div class="cinfo"><span class="cii">&#128161;</span><p class="cit" id="CIT">You can Favourite or Block captains anytime from <strong>My Rides</strong> in your profile.</p></div>
+        <div class="cacts">
+          <button class="bhome" onclick="goTo(1)">Back to Home</button>
+          <button class="bundo" id="UB" onclick="undo()" style="display:none;">&#8629; Undo Preference</button>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg viewBox="0 0 24 24" fill="#111"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Ride</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>All Services</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Travel</div>
+        <div class="ni"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</div>
+      </div>
+    </div>
+
+  </div><!-- /sw -->
+</div><!-- /iphone -->
+
+<script>
+var pref = null;
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(function(s,i){ s.classList.toggle('active', i+1===n); });
+  if (n===7) renderConfirm();
+}
+
+function selRide(el, name) {
+  document.querySelectorAll('.ro').forEach(function(r){ r.classList.remove('sel'); });
+  el.classList.add('sel');
+  document.getElementById('bookBtn').textContent = 'Book ' + name;
+}
+
+function setStar(v) {
+  document.querySelectorAll('#SR .star').forEach(function(s,i){ s.classList.toggle('lit', i<v); });
+  document.getElementById('GT').style.display = v>=4 ? 'block' : 'none';
+  document.getElementById('BT').style.display = v<=3 && v>0 ? 'block' : 'none';
+}
+
+function tt(el) { el.classList.toggle('on'); }
+
+function sp(p) {
+  pref = pref===p ? null : p;
+  document.getElementById('FO').className = 'fb-opt' + (pref==='f' ? ' fsel' : '');
+  document.getElementById('BO').className = 'fb-opt' + (pref==='b' ? ' bsel' : '');
+}
+
+function stip(btn) {
+  document.querySelectorAll('.tip-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+}
+
+function renderConfirm() {
+  var h=document.getElementById('CH'), ci=document.getElementById('CI'),
+      ct=document.getElementById('CT'), cs=document.getElementById('CS'),
+      it=document.getElementById('CIT'), ub=document.getElementById('UB');
+  if (pref==='f') {
+    h.className='conf-hero fh'; ci.textContent='\u2B50';
+    ct.textContent='Ayush added to Favourites!';
+    cs.textContent="We'll prioritise Ayush for your next booking if he's nearby and available.";
+    it.innerHTML='<strong>How it works:</strong> If Ayush is within 5 km and available, he gets priority. Otherwise the app falls back to the nearest captain.';
+    ub.style.display='block';
+  } else if (pref==='b') {
+    h.className='conf-hero bh'; ci.textContent='\uD83D\uDEAB';
+    ct.textContent='Captain Blocked';
+    cs.textContent="You won't be matched with this captain again. He won't be notified.";
+    it.innerHTML="<strong>Privacy note:</strong> This captain cannot see your location. Rapido's algorithm silently skips them for all future rides.";
+    ub.style.display='block';
+  } else {
+    h.className='conf-hero dh'; ci.textContent='\uD83D\uDE4C';
+    ct.textContent='Thanks for rating!';
+    cs.textContent='Your feedback helps improve Rapido for everyone.';
+    it.innerHTML='You can Favourite or Block captains anytime from <strong>My Rides</strong> in your profile.';
+    ub.style.display='none';
+  }
+}
+
+function undo() {
+  pref=null; goTo(5);
+  document.getElementById('FO').className='fb-opt';
+  document.getElementById('BO').className='fb-opt';
+}
+</script>
+</body>
+</html>
